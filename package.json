@@ -9,6 +9,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@astrojs/node": "11.1.15",
     "@astrojs/sitemap": "^3.7.3",
     "@astrojs/vercel": "^11.0.10",
     "@astrojs/vue": "^7.0.1",
