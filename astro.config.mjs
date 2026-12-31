@@ -1,7 +1,13 @@
 import { defineConfig } from 'astro/config';
 import vue from '@astrojs/vue';
 import vercel from '@astrojs/vercel';
+import node from '@astrojs/node';
 import tailwindcss from '@tailwindcss/vite';
+
+// Sul nostro server (pianeta-1) la build parte con NITRO_PRESET=node-server; altrove resta Vercel.
+const nostroServer = process.env.NITRO_PRESET === 'node-server';
+// Dietro Caddy: senza questi nomi Astro non si fida di dominio, https e IP passati dal proxy.
+const allowedDomains = ['barbaracostantini.it', 'www.barbaracostantini.it', 'barbara-costantini.159-173-151-48.sslip.io'].map((hostname) => ({ hostname, protocol: 'https' }));
 
 export default defineConfig({
   server: { port: 3456 },
@@ -9,7 +15,8 @@ export default defineConfig({
   // Nessuna ISR: tutte le pagine sono SSR (prerender = false) e leggono Supabase a ogni
   // richiesta. Con isr attivo il CDN di Vercel teneva in cache l'HTML per 1h, ignorando
   // Cache-Control: no-store, e i salvataggi dell'admin non comparivano sul sito.
-  adapter: vercel(),
+  security: { allowedDomains },
+  adapter: nostroServer ? node({ mode: 'standalone' }) : vercel(),
   integrations: [
     vue(),
   ],
